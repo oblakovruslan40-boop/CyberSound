@@ -1846,6 +1846,118 @@
     }
     @keyframes rippleExpand { to { transform: translate(-50%, -50%) scale(3.2); opacity: 0; } }
 
+
+    /* === TELEGRAM LOGIN / ACCOUNT LINKING === */
+    .telegram-widget-card {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid rgba(var(--accent-rgb), 0.24);
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(var(--accent-rgb), 0.10), transparent 58%),
+        rgba(255,255,255,0.035);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.035), 0 12px 28px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .telegram-widget-title {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 750;
+      text-align: center;
+    }
+    .telegram-widget-title .telegram-mark {
+      width: 23px;
+      height: 23px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #fff;
+      background: #229ed9;
+      box-shadow: 0 0 18px rgba(34,158,217,0.35);
+      font-size: 13px;
+    }
+    .telegram-widget-host {
+      min-height: 44px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .telegram-widget-host iframe {
+      max-width: 100% !important;
+      border: 0 !important;
+    }
+    .telegram-widget-caption,
+    .telegram-binding-note {
+      max-width: 100%;
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .telegram-binding-card {
+      margin: 5px 0 16px;
+      padding: 15px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.035);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .telegram-binding-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .telegram-binding-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .045em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .telegram-binding-status {
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .telegram-binding-status.connected { color: #73e6b0; }
+    .telegram-unlink-btn {
+      align-self: flex-start;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,95,109,0.35);
+      background: rgba(255,95,109,0.09);
+      color: #ff8b96;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .22s var(--ease-spring), background .22s, border-color .22s;
+    }
+    .telegram-unlink-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,95,109,0.16);
+      border-color: rgba(255,95,109,0.6);
+    }
+    .telegram-binding-card .telegram-widget-card {
+      padding: 12px;
+      border-radius: 15px;
+      box-shadow: none;
+    }
+
     @media (max-width: 900px) {
       .app-shell { padding: 14px 14px 200px; }
       .home-grid, .fs-body { grid-template-columns: 1fr; }
@@ -2139,10 +2251,14 @@
       </div>
       <div class="auth-buttons">
         <div id="googleBtnContainer" class="google-btn-host"></div>
-        <button class="oauth-btn" type="button" onclick="completeGuestTelegram()">
-          <span>Продолжить через Telegram</span>
-          <span class="soon-badge">Скоро</span>
-        </button>
+        <div class="telegram-widget-card">
+          <div class="telegram-widget-title">
+            <span class="telegram-mark">➤</span>
+            <span>Быстрый вход через Telegram</span>
+          </div>
+          <div id="telegramLoginWidget" class="telegram-widget-host"></div>
+          <div class="telegram-widget-caption">Официальное подтверждение через Telegram. Доступ к вашему профилю CyberSound останется на этом устройстве.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -2195,6 +2311,16 @@
             <label for="editProfileTelegram">Telegram</label>
             <input type="text" id="editProfileTelegram" class="modal-input" placeholder="@username или t.me/...">
           </div>
+        </div>
+
+        <div class="telegram-binding-card" id="telegramBindingCard">
+          <div class="telegram-binding-head">
+            <div class="telegram-binding-title">Привязка Telegram</div>
+            <div class="telegram-binding-status" id="telegramBindingStatus" aria-live="polite">Telegram-аккаунт не привязан</div>
+          </div>
+          <div id="telegramSettingsWidget" class="telegram-widget-host"></div>
+          <button type="button" class="telegram-unlink-btn" id="telegramUnlinkBtn" style="display:none;">Отвязать Telegram</button>
+          <div class="telegram-binding-note" id="telegramBindingNote">После подтверждения профиль Telegram будет связан с CyberSound. Для проверки подлинности данных на сервере потребуется endpoint проверки подписи Telegram.</div>
         </div>
 
         <div class="field-group">
@@ -2349,6 +2475,12 @@
 
   <script>
     const GOOGLE_CLIENT_ID = 'GOOGLE_CLIENT_ID_PLACEHOLDER'.replace('GOOGLE_CLIENT_ID_PLACEHOLDER', '1012588789183-htccs86asgg6ajgg5bcvao1qf6d55faa.apps.googleusercontent.com');
+
+    // Не размещайте Telegram Bot Token во фронтенде.
+    // Укажите серверный POST endpoint для HMAC-проверки полей Telegram (id, auth_date, hash и др.).
+    // Если оставить пустым, привязка сохранится только локально на этом устройстве и не будет
+    // считаться криптографически подтвержденной сервером.
+    const TELEGRAM_AUTH_VERIFY_ENDPOINT = '';
 
     const ACCENT_THEMES = {
       cyan:    { hex: '#00f0ff', rgb: '0, 240, 255',   text: '#041014', glow: 'rgba(0, 240, 255, 0.36)',   soft: 'rgba(0, 240, 255, 0.14)' },
@@ -3643,15 +3775,30 @@
     }
 
     // === ПРОФИЛЬ ВНУТРИ НАСТРОЕК ===
+    function getTelegramAccount() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('cybersound_telegram_account') || 'null');
+        return saved && typeof saved === 'object' ? saved : null;
+      } catch (error) {
+        console.warn('Не удалось прочитать привязанный Telegram-аккаунт:', error);
+        return null;
+      }
+    }
+
     function getEffectiveUser() {
       const prefs = getProfilePrefs();
       const base = currentUser || { name: 'Wamer', email: '', picture: '', provider: 'Google' };
+      const telegramAccount = getTelegramAccount();
+      const linkedTelegram = telegramAccount?.username ? `@${telegramAccount.username}` : '';
+      const telegramPicture = safeUrl(telegramAccount?.photo_url || '');
       return {
-        name: prefs.name || base.name || 'Wamer',
+        name: prefs.name || base.name || telegramAccount?.first_name || 'Wamer',
         email: base.email || '',
         bio: prefs.bio !== undefined ? prefs.bio : 'Слушаю музыку в CyberSound',
-        telegram: prefs.telegram || '',
-        picture: prefs.customAvatar !== undefined ? prefs.customAvatar : (base.picture || ''),
+        telegram: linkedTelegram || prefs.telegram || '',
+        // Загруженная пользователем аватарка имеет приоритет; иначе фото Telegram
+        // используется раньше исходной фотографии провайдера входа.
+        picture: prefs.customAvatar !== undefined ? prefs.customAvatar : (telegramPicture || base.picture || ''),
         banner: prefs.banner || '',
         provider: base.provider || 'Google'
       };
@@ -3685,6 +3832,173 @@
       updateProfileStatsUI();
     }
 
+    let telegramWidgetContext = 'login';
+
+    function mountTelegramWidget(containerId, context) {
+      const host = document.getElementById(containerId);
+      if (!host) return;
+      telegramWidgetContext = context;
+      host.innerHTML = '';
+      host.dataset.widgetReady = '1';
+
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://telegram.org/js/telegram-widget.js?22';
+      script.setAttribute('data-telegram-login', 'CyberSoundAuthBot');
+      script.setAttribute('data-size', 'large');
+      script.setAttribute('data-radius', '10');
+      script.setAttribute('data-onauth', 'onTelegramAuth(user)');
+      script.setAttribute('data-request-access', 'write');
+      host.appendChild(script);
+    }
+
+    function renderTelegramBindingUI() {
+      const host = document.getElementById('telegramSettingsWidget');
+      const status = document.getElementById('telegramBindingStatus');
+      const unlinkButton = document.getElementById('telegramUnlinkBtn');
+      const note = document.getElementById('telegramBindingNote');
+      if (!host || !status || !unlinkButton) return;
+
+      const linkedAccount = getTelegramAccount();
+      if (linkedAccount) {
+        const label = linkedAccount.username
+          ? `@${linkedAccount.username}`
+          : `ID ${String(linkedAccount.id || '').slice(0, 18)}`;
+        status.textContent = `Привязан: ${label}`;
+        status.classList.add('connected');
+        host.innerHTML = '';
+        host.dataset.widgetReady = '0';
+        host.style.display = 'none';
+        unlinkButton.style.display = 'inline-flex';
+        if (note) {
+          note.textContent = linkedAccount.verification === 'server'
+            ? 'Подпись Telegram подтверждена сервером.'
+            : 'Привязка сохранена локально на этом устройстве. Для подтверждения подлинности профиля настройте серверную проверку подписи Telegram.';
+        }
+      } else {
+        status.textContent = 'Telegram-аккаунт не привязан';
+        status.classList.remove('connected');
+        host.style.display = 'flex';
+        unlinkButton.style.display = 'none';
+        telegramWidgetContext = 'link';
+        if (host.dataset.widgetReady !== '1') mountTelegramWidget('telegramSettingsWidget', 'link');
+        if (note) {
+          note.textContent = 'Войдите в Telegram, чтобы привязать аккаунт. Без серверной проверки подписи связь будет сохранена только локально на этом устройстве.';
+        }
+      }
+    }
+
+    function unlinkTelegramAccount() {
+      const linkedAccount = getTelegramAccount();
+      localStorage.removeItem('cybersound_telegram_account');
+
+      const prefs = getProfilePrefs();
+      const linkedLabel = linkedAccount?.username ? `@${linkedAccount.username}` : '';
+      if (linkedLabel && formatTelegramLabel(prefs.telegram) === linkedLabel) {
+        prefs.telegram = '';
+        saveProfilePrefs(prefs);
+      }
+
+      if (currentUser?.provider === 'Telegram') {
+        currentUser.telegram = '';
+        currentUser.telegramUserId = '';
+        localStorage.setItem('cybersound_user', JSON.stringify(currentUser));
+      }
+
+      applyUserUI(currentUser);
+      renderTelegramBindingUI();
+      showToast('Telegram отвязан от профиля', '↗');
+    }
+
+    document.getElementById('telegramUnlinkBtn')?.addEventListener('click', unlinkTelegramAccount);
+
+    async function verifyTelegramAuthPayload(user) {
+      if (!TELEGRAM_AUTH_VERIFY_ENDPOINT) {
+        return { verified: false, user, localOnly: true };
+      }
+
+      const response = await fetch(TELEGRAM_AUTH_VERIFY_ENDPOINT, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(user)
+      });
+
+      if (!response.ok) throw new Error(`Telegram verification failed: HTTP ${response.status}`);
+      const result = await response.json();
+      if (result?.verified !== true) throw new Error('Сервер не подтвердил подпись Telegram.');
+      return {
+        verified: true,
+        user: result.user && typeof result.user === 'object' ? result.user : user,
+        localOnly: false
+      };
+    }
+
+    window.onTelegramAuth = async function(user) {
+      try {
+        if (!user || user.id === undefined || !String(user.id) || !user.first_name) {
+          throw new Error('Telegram вернул неполный профиль пользователя.');
+        }
+
+        const verification = await verifyTelegramAuthPayload(user);
+        const verifiedUser = verification.user;
+        const username = String(verifiedUser.username || user.username || '').replace(/^@/, '');
+        const displayName = String(verifiedUser.first_name || user.first_name || 'Пользователь Telegram');
+        const photoUrl = safeUrl(verifiedUser.photo_url || user.photo_url || '');
+        const telegramAccount = {
+          id: String(verifiedUser.id ?? user.id),
+          first_name: displayName,
+          last_name: String(verifiedUser.last_name || user.last_name || ''),
+          username,
+          photo_url: photoUrl,
+          auth_date: Number(verifiedUser.auth_date || user.auth_date || 0),
+          linkedAt: Date.now(),
+          verification: verification.verified ? 'server' : 'local-only'
+        };
+
+        const settingsModalOpen = document.getElementById('settingsModal')?.classList.contains('open');
+        const authModalOpen = document.getElementById('authModal')?.classList.contains('open');
+        const isLinking = Boolean(settingsModalOpen && !authModalOpen);
+
+        localStorage.setItem('cybersound_telegram_account', JSON.stringify(telegramAccount));
+
+        const prefs = getProfilePrefs();
+        if (!prefs.name) prefs.name = displayName;
+        prefs.telegram = username ? `@${username}` : '';
+        saveProfilePrefs(prefs);
+
+        if (isLinking) {
+          const telegramField = document.getElementById('editProfileTelegram');
+          const nameField = document.getElementById('editProfileName');
+          if (telegramField) telegramField.value = username ? `@${username}` : '';
+          if (nameField && !nameField.value.trim()) nameField.value = displayName;
+          applyUserUI(currentUser);
+          renderTelegramBindingUI();
+          const toastName = username ? `@${username}` : displayName;
+          showToast(`Telegram привязан: ${toastName}`, '✓');
+          return;
+        }
+
+        const userObj = {
+          name: displayName,
+          email: '',
+          picture: photoUrl,
+          provider: 'Telegram',
+          telegram: username ? `@${username}` : '',
+          telegramUserId: String(telegramAccount.id)
+        };
+        currentUser = userObj;
+        localStorage.setItem('cybersound_user', JSON.stringify(userObj));
+        applyUserUI(userObj);
+        closeModal('authModal');
+        const toastName = username ? `@${username}` : displayName;
+        showToast(`Вход выполнен через Telegram (${toastName})`, '✦');
+      } catch (error) {
+        console.error('Ошибка входа через Telegram:', error);
+        showToast(error?.message || 'Не удалось подтвердить Telegram-аккаунт', '!');
+      }
+    };
+
     function openSettingsTab(tabName) {
       document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.stab === tabName));
       document.querySelectorAll('.settings-pane').forEach(p => p.classList.toggle('active', p.id === 'stab-' + tabName));
@@ -3697,6 +4011,7 @@
         document.getElementById('editAvatarUrl').value = u.picture && !u.picture.startsWith('data:') ? u.picture : '';
         document.getElementById('editBannerUrl').value = u.banner && !u.banner.startsWith('data:') ? u.banner : '';
         applyUserUI();
+        renderTelegramBindingUI();
       }
       renderAudioSettingsUI();
       document.getElementById('settingsModal').classList.add('open');
@@ -3762,13 +4077,15 @@
     }
     function checkAuth() {
       const saved = JSON.parse(localStorage.getItem('cybersound_user'));
-      if (!saved) { document.getElementById('authModal').classList.add('open'); waitForGoogleScript(); }
-      else { currentUser = saved; applyUserUI(saved); }
-    }
-    function completeGuestTelegram() {
-      const userObj = { name: 'Гость', email: 'Telegram — скоро', picture: '', provider: 'Telegram (гость)' };
-      currentUser = userObj; localStorage.setItem('cybersound_user', JSON.stringify(userObj));
-      applyUserUI(userObj); closeModal('authModal'); showToast('Вы вошли как гость', '✦');
+      mountTelegramWidget('telegramLoginWidget', 'login');
+      if (!saved) {
+        document.getElementById('authModal').classList.add('open');
+        waitForGoogleScript();
+      } else {
+        currentUser = saved;
+        applyUserUI(saved);
+      }
+      if (document.getElementById('settingsModal')?.classList.contains('open')) renderTelegramBindingUI();
     }
     function resetAccount() {
       if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
