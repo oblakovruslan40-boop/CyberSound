@@ -251,6 +251,26 @@
       white-space: nowrap;
     }
 
+    .node-switch-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      text-align: left;
+      user-select: none;
+      transition: transform 0.25s var(--ease-spring), border-color 0.25s var(--ease-press), box-shadow 0.25s var(--ease-spring);
+    }
+
+    .node-switch-btn:hover,
+    .node-switch-btn:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-soft);
+      outline: none;
+    }
+
+    .node-switch-btn:active { transform: scale(0.97); }
+
     .status-dot {
       width: 7px;
       height: 7px;
@@ -321,7 +341,8 @@
     /* === СЕКЦИИ === */
     .view-section {
       display: none;
-      animation: viewFadeIn 0.38s var(--ease-spring);
+      animation: viewFadeIn 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 50% 12%;
     }
 
     .view-section.active { display: block; }
@@ -1217,24 +1238,64 @@
       inset: 0;
       z-index: 1500;
       background:
-        radial-gradient(circle at 50% 25%, rgba(var(--accent-rgb), 0.24), transparent 55%),
-        linear-gradient(180deg, rgba(10, 11, 16, 0.96), rgba(5, 5, 8, 0.99));
-      backdrop-filter: blur(36px);
-      -webkit-backdrop-filter: blur(36px);
+        radial-gradient(circle at 50% 25%, rgba(var(--accent-rgb), 0.22), transparent 55%),
+        linear-gradient(180deg, rgba(10, 11, 16, 0.88), rgba(5, 5, 8, 0.94));
+      backdrop-filter: blur(0);
+      -webkit-backdrop-filter: blur(0);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 26px 32px 34px;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transform: translateY(36px) scale(0.98);
-      transition: opacity 0.34s var(--ease-spring), transform 0.38s var(--ease-spring);
+      transform: translate3d(0, 100%, 0);
+      transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        backdrop-filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        -webkit-backdrop-filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.45s;
+      will-change: transform, opacity;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
 
     .fullscreen-player.open {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
-      transform: translateY(0) scale(1);
+      transform: translate3d(0, 0, 0);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        backdrop-filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        -webkit-backdrop-filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s;
+    }
+
+    .fullscreen-player .fs-top {
+      opacity: 0;
+      transform: translateY(-12px);
+      transition: opacity 0.32s var(--ease-spring) 0.08s, transform 0.42s var(--ease-spring) 0.08s;
+    }
+
+    .fullscreen-player.open .fs-top {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fullscreen-player .fs-controls-col {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.36s var(--ease-spring) 0.12s, transform 0.45s var(--ease-spring) 0.12s;
+    }
+
+    .fullscreen-player.open .fs-controls-col {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .fs-top {
@@ -1289,10 +1350,29 @@
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 54px var(--accent-soft);
       background-size: cover;
       background-position: center;
-      transition: transform 0.5s var(--ease-spring);
+      transform: scale(0.85);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+      will-change: transform;
     }
 
-    .fullscreen-player.playing .fs-art { transform: scale(1.03); }
+    .fullscreen-player.open .fs-art { transform: scale(1); }
+
+    .fullscreen-player.playing .fs-art {
+      animation: activeCoverPulse 3.2s ease-in-out infinite;
+    }
+
+    .mini-player.is-playing .mp-eq-box {
+      animation: activeCoverPulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes activeCoverPulse {
+      0%, 100% {
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 24px var(--accent-soft);
+      }
+      50% {
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 48px var(--accent-glow), 0 0 72px var(--accent-soft);
+      }
+    }
 
     canvas#fsVisualizer {
       width: min(360px, 76vw);
@@ -1362,8 +1442,8 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(0);
+      -webkit-backdrop-filter: blur(0);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -1371,10 +1451,15 @@
       padding: 18px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.24s var(--ease-press);
+      transition: opacity 0.34s var(--ease-spring), backdrop-filter 0.34s var(--ease-spring), -webkit-backdrop-filter 0.34s var(--ease-spring);
     }
 
-    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
 
     .modal-card {
       width: 100%;
@@ -1685,6 +1770,15 @@
       font-weight: 600; cursor: pointer;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     /* === ДОК-БАР (БЕЗ ЛИШНЕЙ КНОПКИ +) === */
     .bottom-dock {
       position: fixed;
@@ -1793,10 +1887,11 @@
       </div>
 
       <div class="header-right">
-        <div class="status-pill" id="serverBadgePill" title="Активный аудио-сервер">
+        <button class="status-pill node-switch-btn" id="serverBadgePill" type="button"
+                title="Нажмите, чтобы переключить музыкальный сервер" aria-label="Переключить музыкальный сервер">
           <span class="status-dot" id="serverDot"></span>
-          <span id="apiStatusText">Поиск узла...</span>
-        </div>
+          <span id="apiStatusText" aria-live="polite">Поиск узла...</span>
+        </button>
         <div class="status-pill" id="liveClockPill">
           <span id="liveClockText">--:--</span>
         </div>
@@ -2165,12 +2260,20 @@
       <!-- 3. СИСТЕМА -->
       <div class="settings-pane" id="stab-system">
         <div class="setting-row">
-          <div><strong>Активный узел стриминга</strong><span class="sub" id="settingsNodeInfo">Автовыбор (Audius / iTunes Preview)</span></div>
+          <div><strong>Активный узел стриминга</strong><span class="sub" id="settingsNodeInfo">Audius Multi-Node / Jamendo • полные потоки</span></div>
           <button class="toggle-pill on" onclick="initMusicEngine()">Обновить</button>
         </div>
         <div class="setting-row">
           <div><strong>Умный анализ интересов</strong><span class="sub" id="tasteSummaryText">Анализирует лайки, историю и запросы</span></div>
           <button class="toggle-pill on" onclick="rebuildSmartVibeQueue(true)">Обновить вайб</button>
+        </div>
+        <div class="field-group" style="margin-top: 16px;">
+          <label for="jamendoClientIdInput">Jamendo Client ID</label>
+          <div class="form-grid">
+            <input type="text" id="jamendoClientIdInput" class="modal-input" autocomplete="off" placeholder="Client ID из Jamendo Developer Portal">
+            <button type="button" class="secondary-btn" id="saveJamendoClientIdBtn">Сохранить ID</button>
+          </div>
+          <span class="sub">По умолчанию используется тестовый read-only ID Jamendo. Для постоянного использования укажите собственный Client ID.</span>
         </div>
       </div>
 
@@ -2584,58 +2687,257 @@
       return `${m}:${s < 10 ? '0' : ''}${s}`;
     }
 
+    const AUDIO_NODE_TIMEOUT_MS = 4800;
+    const AUDIO_NODE_FALLBACKS = [
+      'https://discoveryprovider.audius.co',
+      'https://discoveryprovider2.audius.co',
+      'https://discoveryprovider3.audius.co',
+      'https://api.audius.co'
+    ];
+    let JAMENDO_CLIENT_ID = localStorage.getItem('cybersound_jamendo_client_id') || '709fa152';
+    let audiusNodePool = [...AUDIO_NODE_FALLBACKS];
+    let activeAudiusNodeIndex = 0;
+    let nodeDiscoveryDone = false;
+
     function setServerStatus(text, isOnline) {
-      document.getElementById('apiStatusText').textContent = text;
-      document.getElementById('serverDot').style.background = isOnline ? '#4ade80' : '#f59e0b';
-      document.getElementById('settingsNodeInfo').textContent = text;
+      const badge = document.getElementById('serverBadgePill');
+      const label = document.getElementById('apiStatusText');
+      const dot = document.getElementById('serverDot');
+      const settingsLabel = document.getElementById('settingsNodeInfo');
+      if (label) label.textContent = text;
+      if (dot) {
+        dot.style.background = isOnline ? '#4ade80' : '#f59e0b';
+        dot.style.boxShadow = isOnline ? '0 0 10px rgba(74, 222, 128, 0.7)' : '0 0 10px rgba(245, 158, 11, 0.55)';
+      }
+      if (settingsLabel) settingsLabel.textContent = text;
+      if (badge) {
+        badge.dataset.online = isOnline ? 'true' : 'false';
+        badge.title = isOnline
+          ? 'Активный сервер. Нажмите, чтобы переключиться на следующую ноду.'
+          : 'Сервер недоступен. Нажмите, чтобы выполнить повторное подключение.';
+      }
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = AUDIO_NODE_TIMEOUT_MS) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, {
+          signal: controller.signal,
+          headers: { Accept: 'application/json' },
+          cache: 'no-store'
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    async function discoverAudiusNodes() {
+      if (nodeDiscoveryDone) return audiusNodePool;
+      nodeDiscoveryDone = true;
+      try {
+        const directory = await fetchJsonWithTimeout('https://api.audius.co', 3200);
+        const discovered = Array.isArray(directory?.data) ? directory.data : [];
+        discovered.forEach(entry => {
+          const rawUrl = typeof entry === 'string'
+            ? entry
+            : (entry?.url || entry?.api || entry?.endpoint || entry?.host);
+          if (!rawUrl) return;
+          try {
+            const parsed = new URL(rawUrl);
+            if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('audius.co')) return;
+            const origin = parsed.origin.replace(/\/$/, '');
+            if (!audiusNodePool.includes(origin)) audiusNodePool.push(origin);
+          } catch (error) {}
+        });
+      } catch (error) {
+        // The baked-in public discovery nodes remain available as fallbacks.
+      }
+      return audiusNodePool;
+    }
+
+    function mapAudiusTrack(item, node) {
+      const nodes = [node, ...audiusNodePool.filter(host => host !== node)];
+      const trackId = String(item.id);
+      const artwork = item.artwork ? safeUrl(item.artwork['480x480'] || item.artwork['150x150'] || '') : '';
+      return {
+        id: `audius-${trackId}`,
+        sourceId: trackId,
+        provider: 'audius',
+        title: item.title || 'Без названия',
+        artist: item.user?.name || 'Unknown Artist',
+        durationSec: Number(item.duration) || 0,
+        artwork,
+        streamUrl: `${node}/v1/tracks/${encodeURIComponent(trackId)}/stream?app_name=${APP_NAME}`,
+        streamCandidates: nodes.map(host => ({
+          url: `${host}/v1/tracks/${encodeURIComponent(trackId)}/stream?app_name=${APP_NAME}`,
+          node: host
+        }))
+      };
+    }
+
+    function mapJamendoTrack(item) {
+      const stream = safeUrl(item.audio || '');
+      if (!stream) return null;
+      return {
+        id: `jamendo-${item.id}`,
+        sourceId: String(item.id),
+        provider: 'jamendo',
+        title: item.name || 'Без названия',
+        artist: item.artist_name || 'Unknown Artist',
+        durationSec: Number(item.duration) || 0,
+        artwork: safeUrl(item.image || item.album_image || ''),
+        streamUrl: stream,
+        licenseUrl: item.license_ccurl || item.licenses?.license_ccurl || ''
+      };
+    }
+
+    async function fetchAudiusFromNode(node, mode, term = '', limit = 24) {
+      const path = mode === 'trending' ? '/v1/tracks/trending' : '/v1/tracks/search';
+      const params = new URLSearchParams({
+        limit: String(limit),
+        app_name: APP_NAME
+      });
+      if (mode !== 'trending') params.set('query', term);
+      const json = await fetchJsonWithTimeout(`${node}${path}?${params.toString()}`);
+      const tracks = Array.isArray(json?.data) ? json.data : [];
+      return tracks.map(item => mapAudiusTrack(item, node));
+    }
+
+    async function searchAudiusAcrossNodes(query, limit = 20) {
+      const nodes = await discoverAudiusNodes();
+      if (!nodes.length) return [];
+      for (let offset = 0; offset < nodes.length; offset++) {
+        const index = (activeAudiusNodeIndex + offset) % nodes.length;
+        const node = nodes[index];
+        try {
+          const tracks = await fetchAudiusFromNode(node, 'search', query, limit);
+          if (tracks.length) {
+            activeAudiusNodeIndex = index;
+            activeAudiusNode = node;
+            activeProviderMode = 'audius';
+            setServerStatus(`CyberNode • Audius ${index + 1}/${nodes.length} Online`, true);
+            return tracks;
+          }
+        } catch (error) {
+          // Try the next node after network errors, CORS failures, or timeouts.
+        }
+      }
+      return [];
     }
 
     async function findWorkingAudiusNode() {
-      const fallbacks = ['https://discoveryprovider.audius.co', 'https://discoveryprovider2.audius.co', 'https://discoveryprovider3.audius.co', 'https://dn1.monophonic.digital'];
-      try {
-        const c = new AbortController(); const tid = setTimeout(() => c.abort(), 3500);
-        const res = await fetch('https://api.audius.co', { signal: c.signal }); clearTimeout(tid);
-        const json = await res.json();
-        if (json?.data?.length) fallbacks.unshift(...json.data.sort(() => 0.5 - Math.random()).slice(0, 4));
-      } catch (e) {}
-
-      for (const host of fallbacks) {
+      const nodes = await discoverAudiusNodes();
+      if (!nodes.length) return [];
+      for (let offset = 0; offset < nodes.length; offset++) {
+        const index = (activeAudiusNodeIndex + offset) % nodes.length;
+        const node = nodes[index];
         try {
-          const c = new AbortController(); const tid = setTimeout(() => c.abort(), 3000);
-          const res = await fetch(`${host}/v1/tracks/trending?limit=32&app_name=${APP_NAME}`, { signal: c.signal });
-          clearTimeout(tid);
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.data?.length) {
-              activeAudiusNode = host; activeProviderMode = 'audius';
-              setServerStatus('Audius Node Live', true);
-              return data.data.map(item => ({
-                id: String(item.id),
-                title: item.title || 'Без названия',
-                artist: item.user?.name || 'Unknown Artist',
-                durationSec: item.duration || 0,
-                artwork: item.artwork ? safeUrl(item.artwork['150x150'] || item.artwork['480x480']) : '',
-                streamUrl: `${host}/v1/tracks/${item.id}/stream?app_name=${APP_NAME}`
-              }));
-            }
+          const tracks = await fetchAudiusFromNode(node, 'trending', '', 32);
+          if (tracks.length) {
+            activeAudiusNodeIndex = index;
+            activeAudiusNode = node;
+            activeProviderMode = 'audius';
+            setServerStatus(`CyberNode • Audius ${index + 1}/${nodes.length} Online`, true);
+            return tracks;
           }
-        } catch (err) {}
+        } catch (error) {
+          // Move to the next public Audius discovery node.
+        }
       }
-      return null;
+      return [];
     }
 
-    async function fetchItunesTracks(term, limit = 16) {
-      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=${limit}`;
-      const res = await fetch(url);
-      const json = await res.json();
-      return (json.results || []).filter(item => item.previewUrl).map(item => ({
-        id: String(item.trackId),
-        title: item.trackName || 'Без названия',
-        artist: item.artistName || 'Unknown Artist',
-        durationSec: 30,
-        artwork: safeUrl(item.artworkUrl100 || ''),
-        streamUrl: safeUrl(item.previewUrl)
-      }));
+    async function fetchJamendoTracks(term, limit = 16) {
+      if (!JAMENDO_CLIENT_ID) return [];
+      const params = new URLSearchParams({
+        client_id: JAMENDO_CLIENT_ID,
+        format: 'json',
+        limit: String(Math.min(200, Math.max(1, limit))),
+        search: term,
+        audioformat: 'mp32',
+        type: 'single albumtrack',
+        include: 'licenses'
+      });
+      const json = await fetchJsonWithTimeout(`https://api.jamendo.com/v3.0/tracks/?${params.toString()}`, 6500);
+      const tracks = Array.isArray(json?.results) ? json.results : [];
+      return tracks.map(mapJamendoTrack).filter(Boolean);
+    }
+
+    async function fetchMusicTracks(term, limit = 20) {
+      const [audiusTracks, jamendoTracks] = await Promise.all([
+        searchAudiusAcrossNodes(term, limit).catch(() => []),
+        fetchJamendoTracks(term, Math.max(6, Math.floor(limit * 0.6))).catch(() => [])
+      ]);
+      if (!audiusTracks.length && jamendoTracks.length) {
+        activeProviderMode = 'jamendo';
+        setServerStatus('CyberNode • Jamendo Online', true);
+      }
+      return dedupeTracks([...audiusTracks, ...jamendoTracks]);
+    }
+
+    async function switchMusicNode() {
+      const badge = document.getElementById('serverBadgePill');
+      if (badge) badge.disabled = true;
+      setServerStatus('CyberNode • Переключение...', false);
+
+      try {
+        const nodes = await discoverAudiusNodes();
+        for (let offset = 1; offset <= nodes.length; offset++) {
+          const index = (activeAudiusNodeIndex + offset) % nodes.length;
+          const node = nodes[index];
+          try {
+            const tracks = await fetchAudiusFromNode(node, 'trending', '', 24);
+            if (!tracks.length) continue;
+            activeAudiusNodeIndex = index;
+            activeAudiusNode = node;
+            activeProviderMode = 'audius';
+            catalogTracks = dedupeTracks([...tracks, ...catalogTracks]);
+            setServerStatus(`CyberNode • Audius ${index + 1}/${nodes.length} Online`, true);
+            rebuildSmartVibeQueue(false);
+            showToast('Подключена следующая Audius-нода', '↻');
+            return;
+          } catch (error) {
+            // Keep moving through the node pool.
+          }
+        }
+
+        const jamendoTracks = await fetchJamendoTracks('electronic phonk rock', 28).catch(() => []);
+        if (jamendoTracks.length) {
+          activeProviderMode = 'jamendo';
+          catalogTracks = dedupeTracks([...jamendoTracks, ...catalogTracks]);
+          setServerStatus('CyberNode • Jamendo Online', true);
+          rebuildSmartVibeQueue(false);
+          showToast('Audius-ноды недоступны. Переключено на Jamendo', '↻');
+          return;
+        }
+
+        setServerStatus('CyberNode • Offline', false);
+        showToast('Не удалось найти доступный музыкальный сервер', '⚠');
+      } finally {
+        if (badge) badge.disabled = false;
+      }
+    }
+
+    document.getElementById('serverBadgePill')?.addEventListener('click', switchMusicNode);
+
+    const jamendoClientIdInput = document.getElementById('jamendoClientIdInput');
+    const saveJamendoClientIdBtn = document.getElementById('saveJamendoClientIdBtn');
+    if (jamendoClientIdInput) jamendoClientIdInput.value = JAMENDO_CLIENT_ID;
+    if (saveJamendoClientIdBtn) {
+      saveJamendoClientIdBtn.addEventListener('click', () => {
+        const clientId = (jamendoClientIdInput?.value || '').trim();
+        if (!clientId) {
+          showToast('Введите Jamendo Client ID', '⚠');
+          return;
+        }
+        JAMENDO_CLIENT_ID = clientId;
+        localStorage.setItem('cybersound_jamendo_client_id', clientId);
+        showToast('Jamendo Client ID сохранён', '✓');
+        initMusicEngine();
+      });
     }
 
     function dedupeTracks(list) {
@@ -2673,30 +2975,45 @@
       if (notify) showToast('Умный вайб пересобран под ваши интересы', '✦');
     }
 
+    let searchRequestId = 0;
+
     async function initMusicEngine() {
       const homeListEl = document.getElementById('homeTrackList');
-      homeListEl.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">Загрузка каталога KAMZONER, Автоспорт, Noize MC и трендов...</p>';
+      homeListEl.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">Подключаем Audius-ноды и каталог Jamendo...</p>';
 
-      const curQueries = ['KAMZONER', 'Автоспорт', 'Noize MC', 'Дайте танк', 'phonk', 'synthwave'];
-      const [audiusRes, ...curResults] = await Promise.allSettled([
-        findWorkingAudiusNode(),
-        ...curQueries.map(q => fetchItunesTracks(q, 10))
-      ]);
+      const curatedQueries = ['KAMZONER', 'Автоспорт', 'Noize MC', 'DVRST', 'Дайте танк', 'phonk', 'synthwave'];
+      const audiusTrending = await findWorkingAudiusNode().catch(() => []);
 
+      const curatedResults = await Promise.allSettled(
+        curatedQueries.map(query => fetchMusicTracks(query, 8))
+      );
       const curated = [];
-      curResults.forEach(r => { if (r.status === 'fulfilled' && Array.isArray(r.value)) curated.push(...r.value); });
+      curatedResults.forEach(result => {
+        if (result.status === 'fulfilled' && Array.isArray(result.value)) curated.push(...result.value);
+      });
 
-      const audiusTracks = audiusRes.status === 'fulfilled' && Array.isArray(audiusRes.value) ? audiusRes.value : [];
-      if (audiusTracks.length > 0) {
-        catalogTracks = dedupeTracks([...curated, ...audiusTracks]);
-      } else if (curated.length > 0) {
-        activeProviderMode = 'itunes';
-        setServerStatus('Apple / iTunes API', true);
-        catalogTracks = dedupeTracks(curated);
-      } else {
-        setServerStatus('Нет сети', false);
-        homeListEl.innerHTML = '<p style="color: #ff6b6b; font-size: 14px;">Нет доступа к сети.</p>';
+      let jamendoDiscoveries = [];
+      if (!audiusTrending.length && !curated.some(track => track.provider === 'audius')) {
+        jamendoDiscoveries = await fetchJamendoTracks('electronic rock phonk', 32).catch(() => []);
+      }
+
+      catalogTracks = dedupeTracks([...audiusTrending, ...curated, ...jamendoDiscoveries]);
+
+      if (!catalogTracks.length) {
+        setServerStatus('CyberNode • Offline', false);
+        homeListEl.innerHTML = '<p style="color: #ff6b6b; font-size: 14px;">Музыкальные каталоги временно недоступны. Нажмите на индикатор CyberNode, чтобы повторить подключение.</p>';
         return;
+      }
+
+      const hasAudiusTracks = audiusTrending.length > 0 || curated.some(track => track.provider === 'audius');
+      const hasJamendoTracks = curated.some(track => track.provider === 'jamendo') || jamendoDiscoveries.length > 0;
+      if (hasAudiusTracks && activeAudiusNode) {
+        activeProviderMode = 'audius';
+        const currentNodeLabel = `CyberNode • Audius ${activeAudiusNodeIndex + 1}/${audiusNodePool.length} Online`;
+        setServerStatus(currentNodeLabel, true);
+      } else if (hasJamendoTracks) {
+        activeProviderMode = 'jamendo';
+        setServerStatus('CyberNode • Jamendo Online', true);
       }
 
       rebuildSmartVibeQueue(false);
@@ -2710,6 +3027,7 @@
       const q = query.trim();
       const resultsEl = document.getElementById('searchResultsList');
       const titleEl = document.getElementById('searchResultsTitle');
+      const requestId = ++searchRequestId;
 
       if (!q) {
         titleEl.textContent = 'Рекомендации каталога';
@@ -2722,28 +3040,22 @@
       localStorage.setItem('cybersound_search_queries', JSON.stringify(searchHistory));
 
       titleEl.textContent = `Поиск «${q}»...`;
-      resultsEl.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">Ищем треки...</p>';
+      resultsEl.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">Ищем в Audius и Jamendo...</p>';
 
       try {
-        const localMatches = catalogTracks.filter(t => t.title.toLowerCase().includes(q.toLowerCase()) || t.artist.toLowerCase().includes(q.toLowerCase()));
-        const itunesMatches = await fetchItunesTracks(q, 20).catch(() => []);
-        let audiusMatches = [];
-        if (activeProviderMode === 'audius' && activeAudiusNode) {
-          const res = await fetch(`${activeAudiusNode}/v1/tracks/search?query=${encodeURIComponent(q)}&limit=16&app_name=${APP_NAME}`).catch(() => null);
-          if (res?.ok) {
-            const json = await res.json();
-            audiusMatches = (json.data || []).map(item => ({
-              id: String(item.id), title: item.title || 'Без названия', artist: item.user?.name || 'Unknown Artist',
-              durationSec: item.duration || 0, artwork: item.artwork ? safeUrl(item.artwork['150x150'] || item.artwork['480x480']) : '',
-              streamUrl: `${activeAudiusNode}/v1/tracks/${item.id}/stream?app_name=${APP_NAME}`
-            }));
-          }
-        }
-        searchTracks = dedupeTracks([...localMatches, ...itunesMatches, ...audiusMatches]);
+        const localMatches = catalogTracks.filter(track =>
+          track.title.toLowerCase().includes(q.toLowerCase()) ||
+          track.artist.toLowerCase().includes(q.toLowerCase())
+        );
+        const remoteMatches = await fetchMusicTracks(q, 24);
+        if (requestId !== searchRequestId) return;
+
+        searchTracks = dedupeTracks([...localMatches, ...remoteMatches]);
         titleEl.textContent = `Результаты по запросу «${q}» (${searchTracks.length})`;
         renderTracks(searchTracks, resultsEl, searchTracks);
-      } catch (err) {
-        resultsEl.innerHTML = '<p style="color: #ff6b6b; font-size: 14px;">Ошибка поиска.</p>';
+      } catch (error) {
+        if (requestId !== searchRequestId) return;
+        resultsEl.innerHTML = '<p style="color: #ff6b6b; font-size: 14px;">Ошибка поиска. Проверьте подключение к сети.</p>';
       }
     }
 
@@ -2800,6 +3112,7 @@
 
       if (audioPlayer.src) miniPlayer.classList.add('visible');
       document.getElementById('mpEqBars').classList.toggle('paused', !isPlaying);
+      miniPlayer.classList.toggle('is-playing', isPlaying);
       fullscreenPlayer.classList.toggle('playing', isPlaying);
 
       const playIcon = isPlaying ? '⏸' : '▶';
@@ -2822,15 +3135,45 @@
 
     function openFullscreenPlayer() {
       if (!audioPlayer.src && activeQueue.length) startTrackFromQueue(activeQueue, 0);
-      fullscreenPlayer.classList.add('open');
+      requestAnimationFrame(() => fullscreenPlayer.classList.add('open'));
       renderFullscreenQueue();
     }
-    function closeFullscreenPlayer() { fullscreenPlayer.classList.remove('open'); }
+
+    function closeFullscreenPlayer() {
+      fullscreenPlayer.classList.remove('open');
+    }
 
     miniPlayer.addEventListener('click', (e) => {
       if (e.target.closest('#mpControlsStop') || e.target.closest('#mpProgressStop')) return;
       openFullscreenPlayer();
     });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && fullscreenPlayer.classList.contains('open')) {
+        event.preventDefault();
+        closeFullscreenPlayer();
+      }
+    });
+
+    let fullscreenSwipeStart = null;
+    fullscreenPlayer.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') return;
+      if (event.target.closest('button, input, .fs-queue-box')) return;
+      fullscreenSwipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    });
+
+    fullscreenPlayer.addEventListener('pointerup', (event) => {
+      if (!fullscreenSwipeStart || fullscreenSwipeStart.id !== event.pointerId) return;
+      const deltaY = event.clientY - fullscreenSwipeStart.y;
+      const deltaX = event.clientX - fullscreenSwipeStart.x;
+      fullscreenSwipeStart = null;
+      if (deltaY > 90 && Math.abs(deltaX) < 90) closeFullscreenPlayer();
+    });
+
+    fullscreenPlayer.addEventListener('pointercancel', () => {
+      fullscreenSwipeStart = null;
+    });
+
     document.getElementById('closeFullscreenPlayerBtn').addEventListener('click', closeFullscreenPlayer);
     document.getElementById('fsShareTrackBtn').addEventListener('click', () => {
       const t = activeQueue[currentTrackIndex];
@@ -2859,20 +3202,97 @@
       return (currentTrackIndex + direction + activeQueue.length) % activeQueue.length;
     }
 
+    let currentSourceTryIndex = 0;
+    let playbackAttemptToken = 0;
+    let sourceLoadPending = false;
+
+    function getTrackStreamCandidates(track) {
+      const candidates = Array.isArray(track?.streamCandidates) && track.streamCandidates.length
+        ? track.streamCandidates
+        : [{ url: track?.streamUrl, node: null }];
+      const seen = new Set();
+      return candidates.filter(candidate => {
+        const url = typeof candidate === 'string' ? candidate : candidate?.url;
+        if (!url || seen.has(url)) return false;
+        seen.add(url);
+        return true;
+      }).map(candidate => typeof candidate === 'string' ? { url: candidate, node: null } : candidate);
+    }
+
+    async function attemptTrackSource(track, index = 0, shouldRecordPlay = true) {
+      const candidates = getTrackStreamCandidates(track);
+      if (index >= candidates.length) {
+        isPlaying = false;
+        updateMiniPlayerUI();
+        showToast('Поток недоступен на всех резервных адресах', '⚠');
+        return;
+      }
+
+      const token = ++playbackAttemptToken;
+      currentSourceTryIndex = index;
+      const source = candidates[index];
+      if (source.node) {
+        const nodeIndex = audiusNodePool.indexOf(source.node);
+        if (nodeIndex >= 0) {
+          activeAudiusNode = source.node;
+          activeAudiusNodeIndex = nodeIndex;
+          activeProviderMode = 'audius';
+          setServerStatus(`CyberNode • Audius ${nodeIndex + 1}/${audiusNodePool.length} Online`, true);
+        }
+      }
+
+      audioPlayer.src = source.url;
+      audioPlayer.load();
+      applyAudioEffects();
+      sourceLoadPending = true;
+
+      try {
+        await audioPlayer.play();
+        if (token !== playbackAttemptToken) return;
+        sourceLoadPending = false;
+        isPlaying = true;
+        if (shouldRecordPlay) recordTrackPlay(track);
+        updateMiniPlayerUI();
+      } catch (error) {
+        if (token !== playbackAttemptToken) return;
+        sourceLoadPending = false;
+        if (index + 1 < candidates.length) {
+          showToast('Пробуем резервный аудио-узел…', '↻');
+          return attemptTrackSource(track, index + 1, shouldRecordPlay);
+        }
+        isPlaying = false;
+        updateMiniPlayerUI();
+        showToast('Не удалось воспроизвести трек', '⚠');
+      }
+    }
+
+    audioPlayer.addEventListener('error', () => {
+      if (sourceLoadPending) return;
+      const track = activeQueue[currentTrackIndex];
+      if (!track) return;
+      const candidates = getTrackStreamCandidates(track);
+      const nextIndex = currentSourceTryIndex + 1;
+      if (nextIndex < candidates.length) {
+        showToast('Источник недоступен. Переключаемся на резервный…', '↻');
+        sourceLoadPending = true;
+        attemptTrackSource(track, nextIndex, false).finally(() => {
+          sourceLoadPending = false;
+        });
+      } else {
+        isPlaying = false;
+        updateMiniPlayerUI();
+      }
+    });
+
     function startTrackFromQueue(queue, index) {
       if (!queue?.length) return;
       activeQueue = queue;
       currentTrackIndex = (index + activeQueue.length) % activeQueue.length;
       crossfadeTriggeredForTrack = false;
+      currentSourceTryIndex = 0;
       const track = activeQueue[currentTrackIndex];
       setupAudioGraph();
-      audioPlayer.src = track.streamUrl;
-      applyAudioEffects();
-      audioPlayer.play().then(() => {
-        isPlaying = true;
-        recordTrackPlay(track);
-        updateMiniPlayerUI();
-      }).catch(() => showToast('Не удалось воспроизвести трек', '⚠'));
+      attemptTrackSource(track, 0, true);
     }
 
     function togglePlayPause() {
