@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CyberSound — Static Music Player</title>
+  <title>CyberSound — Music Player</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -2062,6 +2062,101 @@
       .nav-btn { font-size: 11.5px; padding: 8px 9px; }
       .track-duration { display: none; }
     }
+  
+
+    /* CyberSound performance and utility controls */
+    .cs-select {
+      min-width: 118px;
+      max-width: 190px;
+      padding: 8px 28px 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      color: var(--text-main);
+      background: #17171f;
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    .cs-select:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .cs-player-tools {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 4px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.035);
+    }
+    .cs-player-tools label { min-width: 0; display: flex; flex-direction: column; gap: 5px; color: var(--text-muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .cs-player-tools .cs-select { width: 100%; min-width: 0; max-width: none; font-size: 11px; padding: 8px 5px; }
+    .cs-backup-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 14px; }
+    .cs-backup-row .secondary-btn { flex: 1; min-width: 130px; }
+    .cs-offline-panel-wrap { margin: 8px 0 22px; padding: 16px; border: 1px solid var(--border); border-radius: 20px; background: rgba(255,255,255,0.025); }
+    .cs-offline-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .cs-offline-head strong { display: block; font-size: 14px; }
+    .cs-offline-head span { display: block; color: var(--text-muted); font-size: 12px; margin-top: 3px; }
+    .cs-offline-list { margin-top: 14px; }
+    #csOfflinePanel[hidden] { display: none !important; }
+    .cs-trend-filters { display: flex; gap: 8px; margin: 12px 0 4px; flex-wrap: wrap; }
+    .cs-filter-btn { appearance: none; border: 1px solid var(--border-strong); color: var(--text-muted); background: rgba(255,255,255,.035); padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform .22s var(--ease-spring), color .2s, background .2s, border-color .2s; }
+    .cs-filter-btn.active { color: var(--accent-text); background: var(--accent); border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); }
+    .cs-download-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-strong); background: rgba(255,255,255,.04); color: var(--text-muted); font-size: 15px; cursor: pointer; transition: transform .22s var(--ease-spring), opacity .2s, color .2s, background .2s; }
+    .cs-download-btn:hover { color: var(--accent-text); background: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
+    .cs-download-btn.downloaded, .cs-player-cache-btn.downloaded { color: #4ade80; border-color: rgba(74,222,128,.45); background: rgba(74,222,128,.1); }
+    .cs-download-btn.downloading { color: var(--accent); animation: csDownloadPulse 1s ease-in-out infinite alternate; }
+    .cs-download-btn:disabled { opacity: .55; cursor: progress; }
+    .cs-player-cache-btn { width: auto; min-width: 40px; padding: 0 9px; font-size: 11px; white-space: nowrap; }
+    @keyframes csDownloadPulse { from { opacity:.45; } to { opacity:1; } }
+    .cs-system-tools .setting-row { align-items: center; }
+    .track-item, .mix-card, .square-tile, .modal-card, .mini-player, .fullscreen-player { backface-visibility: hidden; }
+    .track-item, .mix-card, .square-tile { transform: translateZ(0); }
+    .modal-overlay { will-change: opacity; }
+    .modal-card { will-change: transform, opacity; }
+    .mini-player, .fullscreen-player { will-change: transform, opacity; }
+    .cs-reduced-motion .ambient-orb, .cs-reduced-motion .eq-bars span, .cs-reduced-motion .status-dot { animation: none !important; }
+    .cs-reduced-motion *, .cs-reduced-motion *::before, .cs-reduced-motion *::after { scroll-behavior: auto !important; }
+    @media (max-width: 650px) {
+      .cs-player-tools { grid-template-columns: 1fr; }
+      .cs-player-tools label { flex-direction: row; align-items: center; justify-content: space-between; font-size: 10px; }
+      .cs-player-tools .cs-select { width: 54%; }
+      .cs-download-btn { width: 30px; height: 30px; flex-basis: 30px; }
+      .cs-offline-panel-wrap { padding: 12px; }
+    }
+
+
+    .audio-tools-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:14px 0; }
+    .audio-tool-card { min-width:0; padding:14px; border:1px solid var(--border); border-radius:16px; background:rgba(255,255,255,0.035); }
+    .audio-tool-card label,.audio-tool-card strong { display:block; font-size:13px; font-weight:700; margin-bottom:8px; }
+    .audio-tool-card input[type="range"] { width:100%; accent-color:var(--accent); }
+    .audio-tool-card select,.audio-tool-card input[type="number"] { width:100%; min-width:0; padding:9px 10px; border-radius:10px; background:rgba(0,0,0,0.35); color:var(--text-main); border:1px solid var(--border-strong); outline:none; }
+    .audio-tool-card option { background:#15151c; color:#fff; }
+    .audio-tool-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .audio-tool-actions .secondary-btn { flex:1; }
+    .backup-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .backup-row > * { flex:1; min-width:150px; }
+    .offline-summary { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; margin:12px 0 18px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+    .offline-summary strong { color:var(--accent); font-variant-numeric:tabular-nums; }
+    .empty-state { padding:24px; text-align:center; color:var(--text-muted); border:1px dashed var(--border-strong); border-radius:18px; line-height:1.6; }
+    .track-actions { display:flex; align-items:center; gap:7px; flex-shrink:0; }
+    .track-play-btn,.track-offline-btn { min-width:32px; height:32px; border-radius:50%; border:1px solid var(--border-strong); background:rgba(255,255,255,0.04); color:var(--text-main); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; }
+    .track-offline-btn.saved { color:var(--accent); border-color:rgba(var(--accent-rgb),0.55); }
+    .track-play-btn:hover,.track-offline-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .track-item .track-duration { margin-left:auto; }
+    .track-item .track-info { overflow:hidden; }
+    .sleep-status { display:block; margin-top:8px; color:var(--text-muted); font-size:12px; }
+    .library-section-heading { font-size:18px; font-weight:800; margin:28px 0 12px; }
+    .import-file-input { display:none; }
+
+    .track-cover img { width:100%; height:100%; display:block; object-fit:cover; }
+    .tab-hidden .ambient-orb { animation-play-state:paused !important; }
+    .track-play-btn:active,.track-offline-btn:active { transform:scale(.9); }
+    .mp-btn.active { color:var(--accent); border-color:rgba(var(--accent-rgb),.55); background:var(--accent-soft); }
+    .nav-btn { min-width:0; flex:1; }
+
+    @media (max-width:650px) { .audio-tools-grid { grid-template-columns:1fr; } .track-item { gap:9px; padding:9px; } .track-item .track-duration { display:none; } .track-actions { gap:4px; } }
+
   </style>
 </head>
 <body>
@@ -2090,7 +2185,7 @@
         <button class="status-pill node-switch-btn" id="serverBadgePill" type="button"
                 title="Нажмите, чтобы переключить музыкальный сервер" aria-label="Переключить музыкальный сервер">
           <span class="status-dot" id="serverDot"></span>
-          <span id="apiStatusText" aria-live="polite">Piped • Готов к поиску</span>
+          <span id="apiStatusText" aria-live="polite">CyberSound API • Проверка подключения</span>
         </button>
         <div class="status-pill" id="liveClockPill">
           <span id="liveClockText">--:--</span>
@@ -2238,6 +2333,26 @@
           </div>
         </div>
       </div>
+      <h2 class="library-section-heading">Ваши плейлисты</h2>
+      <div class="track-list" id="libraryPlaylistTracks">
+        <div class="empty-state">Создайте плейлист или добавьте в него треки из поиска.</div>
+      </div>
+    </section>
+
+    <section id="view-offline" class="view-section">
+      <div class="page-title-row">
+        <div>
+          <h1>Офлайн-кэш</h1>
+          <p>Сохранённые треки доступны без подключения к интернету.</p>
+        </div>
+      </div>
+      <div class="offline-summary">
+        <div><strong id="offlineTrackCount">0 треков</strong><span class="sub" style="display:block;color:var(--text-muted);font-size:12px;margin-top:3px;">В локальном хранилище браузера</span></div>
+        <button class="secondary-btn" id="clearOfflineCacheBtn" type="button">Очистить кэш</button>
+      </div>
+      <div class="track-list" id="offlineTrackList">
+        <div class="empty-state">Пока нет сохранённых треков. Нажмите кнопку загрузки рядом с треком.</div>
+      </div>
     </section>
 
     <!-- НИЖНИЙ МИНИ-ПЛЕЕР (КЛИК ПО СВОБОДНОМУ МЕСТУ ОТКРЫВАЕТ ПОЛНОЭКРАННЫЙ ПЛЕЕР) -->
@@ -2288,6 +2403,7 @@
         <button class="nav-btn" data-target="favorites">Любимые</button>
         <button class="nav-btn" data-target="history">История</button>
         <button class="nav-btn" data-target="library">Медиатека</button>
+        <button class="nav-btn" data-target="offline">Офлайн</button>
       </div>
     </nav>
   </div>
@@ -2473,12 +2589,53 @@
           <div><strong>При уведомлении</strong><span class="sub" id="notificationBehaviorLabel">Заглушать</span></div>
           <span style="font-size: 13px; color: var(--text-muted);">›</span>
         </div>
+
+        <div class="settings-group-title" style="margin-top:18px;">Эквалайзер и скорость</div>
+        <div class="audio-tools-grid">
+          <div class="audio-tool-card">
+            <label for="eqLowSlider">Низкие частоты <span id="eqLowValue">0 dB</span></label>
+            <input id="eqLowSlider" type="range" min="-12" max="12" value="0" step="1">
+          </div>
+          <div class="audio-tool-card">
+            <label for="eqMidSlider">Средние частоты <span id="eqMidValue">0 dB</span></label>
+            <input id="eqMidSlider" type="range" min="-12" max="12" value="0" step="1">
+          </div>
+          <div class="audio-tool-card">
+            <label for="eqHighSlider">Высокие частоты <span id="eqHighValue">0 dB</span></label>
+            <input id="eqHighSlider" type="range" min="-12" max="12" value="0" step="1">
+          </div>
+          <div class="audio-tool-card">
+            <label for="playbackRateSelect">Скорость воспроизведения</label>
+            <select id="playbackRateSelect">
+              <option value="0.75">0.75×</option><option value="0.9">0.9×</option>
+              <option value="1" selected>1×</option><option value="1.1">1.1×</option>
+              <option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+              <option value="1.75">1.75×</option><option value="2">2×</option>
+            </select>
+          </div>
+        </div>
+        <div class="audio-tool-actions">
+          <button class="secondary-btn" id="resetEqualizerBtn" type="button">Сбросить эквалайзер</button>
+        </div>
+        <div class="settings-group-title" style="margin-top:18px;">Таймер сна</div>
+        <div class="audio-tool-card">
+          <label for="sleepTimerSelect">Остановить музыку через</label>
+          <select id="sleepTimerSelect">
+            <option value="15">15 минут</option><option value="30" selected>30 минут</option>
+            <option value="45">45 минут</option><option value="60">1 час</option><option value="90">1 час 30 минут</option>
+          </select>
+          <div class="audio-tool-actions">
+            <button class="secondary-btn" id="startSleepTimerBtn" type="button">Запустить таймер</button>
+            <button class="secondary-btn" id="cancelSleepTimerBtn" type="button">Отменить</button>
+          </div>
+          <span class="sleep-status" id="sleepTimerStatus" aria-live="polite">Таймер не запущен</span>
+        </div>
       </div>
 
       <!-- 3. СИСТЕМА -->
       <div class="settings-pane" id="stab-system">
         <div class="setting-row">
-          <div><strong>Активный узел стриминга</strong><span class="sub" id="settingsNodeInfo">Piped / Invidious • публичные музыкальные API-ноды</span></div>
+          <div><strong>Активный узел стриминга</strong><span class="sub" id="settingsNodeInfo">Cloudflare Workers • /api/search и /api/stream</span></div>
           <button class="toggle-pill on" onclick="switchMusicNode()">Обновить</button>
         </div>
         <div class="setting-row">
@@ -2487,7 +2644,14 @@
         </div>
         <div class="field-group static-catalog-note" style="margin-top: 16px;">
           <strong>Внутренний музыкальный поиск</strong>
-          <span class="sub">CyberSound ищет треки через публичные Piped API-ноды и резервные Invidious-ноды. Результаты можно включать в нижнем плеере, добавлять в любимые и сохранять в плейлисты.</span>
+          <span class="sub">Поиск, потоки и предзагрузка обслуживаются Cloudflare Workers. Поисковый и потоковый кэш действует 30 минут; скачанные треки доступны офлайн в медиатеке.</span>
+        </div>
+        <div class="settings-group-title" style="margin-top:18px;">Резервная копия</div>
+        <p class="sub" style="margin-bottom:10px;">Экспортируйте лайки, плейлисты и настройки в JSON или восстановите их из ранее сохранённого файла.</p>
+        <div class="backup-row">
+          <button class="secondary-btn" id="exportBackupBtn" type="button">Экспорт JSON</button>
+          <button class="secondary-btn" id="importBackupBtn" type="button">Импорт JSON</button>
+          <input class="import-file-input" id="importBackupInput" type="file" accept="application/json,.json">
         </div>
       </div>
 
@@ -2562,11 +2726,12 @@
     </div>
   </div>
 
+  <audio id="audioPlayer" preload="metadata" crossorigin="anonymous" playsinline></audio>
   <div id="youtubePlayerDock" class="youtube-player-dock" aria-label="Официальный плеер YouTube">
     <div id="youtubePlayer"></div>
   </div>
   <div id="soundcloudPlayerDock" class="youtube-player-dock soundcloud-player-dock" aria-label="Официальный плеер SoundCloud"></div>
 
-  <script src="./app.js"></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>
